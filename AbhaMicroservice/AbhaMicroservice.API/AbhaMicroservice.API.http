@@ -1,0 +1,161 @@
+@AbhaMicroservice_HostAddress = http://localhost:5067
+
+### M1 - Step 1: Request Enrollment OTP via Aadhaar
+POST {{AbhaMicroservice_HostAddress}}/api/v1/m1/enrollment/request/otp
+Content-Type: application/json
+
+{
+  "aadhaar": "ENCRYPTED_AADHAAR_NUMBER",
+  "otpSystem": "aadhaar"
+}
+
+###
+
+### M1 - Step 2a: Enrol by Aadhaar OTP
+POST {{AbhaMicroservice_HostAddress}}/api/v1/m1/enrollment/enrol/byAadhaar
+Content-Type: application/json
+
+{
+  "txnId": "YOUR_TXN_ID",
+  "otp": "ENCRYPTED_OTP",
+  "mobile": "9876543210"
+}
+
+###
+
+### M1 - Step 3: Get ABHA Address Suggestions
+GET {{AbhaMicroservice_HostAddress}}/api/v1/m1/enrollment/enrol/suggestion?txnId=YOUR_TXN_ID
+Accept: application/json
+
+###
+
+### M1 - Step 4: Create ABHA Address
+POST {{AbhaMicroservice_HostAddress}}/api/v1/m1/enrollment/enrol/abha-address
+Content-Type: application/json
+
+{
+  "txnId": "YOUR_TXN_ID",
+  "abhaAddress": "yourname@abdm"
+}
+
+###
+
+### M2 - Step 1: Request Login OTP
+POST {{AbhaMicroservice_HostAddress}}/api/v1/m2/profile/login/request/otp
+Content-Type: application/json
+
+{
+  "value": "YOUR_ABHA_NUMBER_OR_MOBILE",
+  "authMethod": "MOBILE_OTP",
+  "otpSystem": "abdm"
+}
+
+###
+
+### M2 - Step 2: Verify Login OTP
+POST {{AbhaMicroservice_HostAddress}}/api/v1/m2/profile/login/verify/otp
+Content-Type: application/json
+
+{
+  "txnId": "YOUR_TXN_ID",
+  "otp": "ENCRYPTED_OTP"
+}
+
+###
+
+### M2 - Get Profile (requires user token)
+GET {{AbhaMicroservice_HostAddress}}/api/v1/m2/profile/account
+Accept: application/json
+Authorization: Bearer YOUR_USER_BEARER_TOKEN
+
+###
+
+### M2 - Get ABHA Card PDF
+GET {{AbhaMicroservice_HostAddress}}/api/v1/m2/profile/account/abha-card?format=pdf
+Authorization: Bearer YOUR_USER_BEARER_TOKEN
+
+###
+
+### M3 - Get PHR Addresses
+GET {{AbhaMicroservice_HostAddress}}/api/v1/m3/phr-address
+Accept: application/json
+Authorization: Bearer YOUR_USER_BEARER_TOKEN
+
+###
+
+### M3 - Create Consent Request
+POST {{AbhaMicroservice_HostAddress}}/api/v1/m3/consent/request
+Content-Type: application/json
+
+{
+  "requestId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+  "timestamp": "2024-01-01T00:00:00Z",
+  "consent": {
+    "purpose": {
+      "text": "Care Management",
+      "code": "CAREMGT"
+    },
+    "patient": {
+      "id": "patient@abdm"
+    },
+    "hiu": {
+      "id": "YOUR_HIU_ID"
+    },
+    "requester": {
+      "name": "Dr. John Doe",
+      "identifier": {
+        "type": "REGNO",
+        "value": "MH1234",
+        "system": "https://www.mciindia.org"
+      }
+    },
+    "hiTypes": ["Prescription", "DiagnosticReport"],
+    "permission": {
+      "accessMode": "VIEW",
+      "dateRange": {
+        "from": "2023-01-01T00:00:00Z",
+        "to": "2024-01-01T00:00:00Z"
+      },
+      "dataEraseAt": "2025-01-01T00:00:00Z",
+      "frequency": {
+        "unit": "HOUR",
+        "value": 1,
+        "repeats": 0
+      }
+    }
+  }
+}
+
+###
+
+### M3 - Health Information Request
+POST {{AbhaMicroservice_HostAddress}}/api/v1/m3/health-information/request
+Content-Type: application/json
+
+{
+  "requestId": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+  "timestamp": "2024-01-01T00:00:00Z",
+  "hiRequest": {
+    "consent": {
+      "id": "YOUR_CONSENT_ARTEFACT_ID"
+    },
+    "dateRange": {
+      "from": "2023-01-01T00:00:00Z",
+      "to": "2024-01-01T00:00:00Z"
+    },
+    "dataPushUrl": "https://your-callback-url.com/health-data",
+    "keyMaterial": {
+      "cryptoAlg": "ECDH",
+      "curve": "Curve25519",
+      "dhPublicKey": {
+        "expiry": "2024-06-01T00:00:00Z",
+        "parameters": "Curve25519/32byte random key",
+        "keyValue": "YOUR_ECDH_PUBLIC_KEY"
+      },
+      "nonce": "YOUR_RANDOM_NONCE"
+    }
+  }
+}
+
+###
+
