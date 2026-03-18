@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="AbhaMicroservice.API/AbhaMicroservice.API.csproj" />
+  <Project Path="AbhaMicroservice.Application/AbhaMicroservice.Application.csproj" />
+  <Project Path="AbhaMicroservice.Domain/AbhaMicroservice.Domain.csproj" />
+  <Project Path="AbhaMicroservice.Infrastructure/AbhaMicroservice.Infrastructure.csproj" />
+</Solution>
